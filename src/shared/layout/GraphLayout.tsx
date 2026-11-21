@@ -166,7 +166,7 @@ export const GrapLayout = ({ children, title = '', window }: GrapLayoutProps) =>
                         <MenuIcon />
                     </IconButton>
 
-                    <Typography variant="h6" component="span" sx={{ flexGrow: 1, minWidth: 0 }}>Decomisos</Typography>
+                    <Typography variant="h6" component="span" noWrap sx={{ flexGrow: 1, minWidth: 0 }}>Decomisos</Typography>
                     <IconButton
                         sx={{ ml: 1 }}
                         aria-label={mode === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'}

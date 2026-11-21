@@ -11,7 +11,7 @@ const catalogDependencies: Partial<Record<AccessDomain, AccessDomain[]>> = {
     weaponConfiscation: ['weapon'], ammunitionConfiscation: ['ammunition'],
 };
 const viewDependencies: Partial<Record<AccessDomain, AccessDomain[]>> = {
-    // The dashboard is a navigation hub; each destination checks its own access.
+    // Dashboard blocks and destinations check their own access before mounting.
     graph: ['drug', 'weapon', 'ammunition'], map: ['drug', 'weapon', 'ammunition'],
 };
 

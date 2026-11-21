@@ -4,6 +4,13 @@ import { GrapLayout } from '../../../shared/layout/GraphLayout';
 import { useAppSelector } from '../../../hooks/hooks';
 import { selectSessionUser } from '../../auth/selectors';
 import { canAccess, type AccessDomain } from '../../auth/access';
+import { useAccess } from '../../auth/hooks/useAccess';
+import { useDashboard } from '../hooks/useDashboard';
+import { DashboardPeriodForm } from '../components/DashboardPeriodForm';
+import { ConfiscationOverview } from '../components/ConfiscationOverview';
+import { SubconfiscationOverview } from '../components/SubconfiscationOverview';
+import { RecentActivity } from '../components/RecentActivity';
+import dayjs from 'dayjs';
 
 const destinations: { domain: AccessDomain; path: string; title: string; description: string }[] = [
   { domain: 'confiscation', path: '/confiscation', title: 'Decomisos', description: 'Consulta los registros y sus detalles de drogas, armas y municiones.' },
@@ -22,6 +29,10 @@ const destinations: { domain: AccessDomain; path: string; title: string; descrip
 export const DashBoardView = () => {
   const user = useAppSelector(selectSessionUser);
   const available = destinations.filter(item => canAccess(user, item.domain));
+  const confiscation = useAccess('confiscation');
+  const map = useAccess('map');
+  const activity = useAccess('activity');
+  const { month, period, applyMonth } = useDashboard();
 
   return (
       <GrapLayout>
@@ -29,9 +40,19 @@ export const DashBoardView = () => {
           <Box>
             <Typography variant="overline" color="text.secondary">Gestión y análisis de decomisos</Typography>
             <Typography component="h1" variant="h4">Panel de inicio</Typography>
-            <Typography color="text.secondary" sx={{ mt: 1 }}>Accede a los registros y herramientas disponibles para tu sesión.</Typography>
+            <Typography color="text.secondary" sx={{ mt: 1 }}>Una mirada a los decomisos, su evolución y sus ubicaciones.</Typography>
           </Box>
-          <Alert severity="info">Entorno de demostración. Los registros del entorno pueden incluir datos de ejemplo; no representan cifras oficiales. Este panel no muestra indicadores agregados.</Alert>
+          <Alert severity="info">Entorno de demostración. Los registros pueden incluir datos de ejemplo; no representan cifras oficiales.</Alert>
+          {(confiscation.view || map.view) && <>
+            <DashboardPeriodForm month={month} apply={applyMonth} />
+            <Box><Typography component="h2" variant="subtitle1" fontWeight={600}>Del {dayjs(period.start_date).format('DD/MM/YYYY')} al {dayjs(period.end_date).format('DD/MM/YYYY')}</Typography>
+              {month === dayjs().format('YYYY-MM') && <Typography variant="body2" color="text.secondary">El mes actual está en curso; sus cifras son parciales.</Typography>}</Box>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1.25fr) minmax(0, 1fr)' }, gap: 3, alignItems: 'stretch' }}>
+              {confiscation.view && <ConfiscationOverview period={period} />}
+              {map.view && <SubconfiscationOverview period={period} canOpenDetail={confiscation.view} />}
+            </Box>
+          </>}
+          {activity.view && <RecentActivity />}
           <Box component="section" aria-labelledby="dashboard-tools">
             <Typography id="dashboard-tools" component="h2" variant="h5" sx={{ mb: 2 }}>Herramientas disponibles</Typography>
             {available.length === 0 ? <Alert severity="info">No tienes herramientas habilitadas. Puedes actualizar tus permisos o cerrar sesión desde la barra superior.</Alert> :
@@ -45,7 +66,7 @@ export const DashBoardView = () => {
                 </Card>)}
               </Box>}
           </Box>
-          <Typography color="text.secondary" variant="body2">Los listados consultan la API del entorno. En gráficos y mapa, aplica filtros para consultar resultados. Las opciones de cada vista dependen de tus permisos; el servidor valida cada operación.</Typography>
+          <Typography color="text.secondary" variant="body2">Los bloques consultan la API del entorno y se muestran según tus permisos. El resumen mensual incluye todos los decomisos del período; el mapa y sus tarjetas incluyen las coincidencias de las categorías actuales. El servidor valida cada operación.</Typography>
         </Stack>
       </GrapLayout>
   )
