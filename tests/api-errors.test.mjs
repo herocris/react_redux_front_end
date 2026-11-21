@@ -176,13 +176,12 @@ test('errores HTTP y thunks con el cliente real y un transporte simulado', async
             const store = configureStore({ reducer: authSlice.reducer });
             store.dispatch(authSlice.actions.onLogout());
             let finish;
-            api.defaults.adapter = config => new Promise(resolve => {
-                finish = () => resolve({ data: { user: { name: user.nombre, email: user.correo }, roles: [], permissions: [] },
+            api.defaults.adapter = config => config.url === '/csrf-cookie' ? Promise.resolve({ config, data: '', status: 204, statusText: 'OK', headers: {} }) : new Promise(resolve => {
+                finish = () => resolve({ data: { token_type: 'bearer', expires_in: 3600, user: { name: user.nombre, email: user.correo }, roles: [], permissions: [] },
                     status: 200, statusText: 'OK', headers: {}, config });
             });
             const request = store.dispatch(thunk);
-            await Promise.resolve();
-            await Promise.resolve();
+            await new Promise(resolve => setImmediate(resolve));
             assert.equal(store.getState().status, 'not-authenticated');
             finish();
             await request;

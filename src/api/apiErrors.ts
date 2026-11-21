@@ -36,6 +36,8 @@ export const getApiErrorKind = (error: unknown): ApiErrorKind => {
 };
 
 export const getApiErrorMessage = (error: unknown): ApiErrorMessage => {
+    if (getApiErrorStatus(error) === 419) return 'La protección CSRF ha caducado. Se ha solicitado una nueva cookie; vuelve a intentar la acción. Si persiste, revisa la configuración de cookies.';
+    if (getApiErrorStatus(error) === 429) return 'Demasiadas solicitudes. Espera el plazo indicado por el servidor antes de volver a intentarlo.';
     const kind = getApiErrorKind(error);
     if (kind === 'forbidden') return 'Acceso denegado. No tienes permiso para realizar esta operación.';
     if (kind === 'unauthenticated') return 'No autenticado. Inicia sesión para continuar.';

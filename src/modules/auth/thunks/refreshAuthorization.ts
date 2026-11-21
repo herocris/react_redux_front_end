@@ -7,7 +7,8 @@ import type { AuthState } from '../types';
 
 export const AUTHORIZATION_INTERVAL = 60_000;
 export const FORBIDDEN_COOLDOWN = 30_000;
-type Reason = 'passive' | 'interval' | 'forbidden' | 'manual';
+type Reason = 'passive' | 'interval' | 'forbidden' | 'manual' | 'renewal';
+export const renewalDelay = (renewAt: number, now = Date.now()): number => Math.max(0, renewAt - now);
 type GetState = () => { auth: AuthState };
 // Coordination metadata only, scoped to the store. No identity or credentials.
 const checks = new WeakMap<GetState, {
@@ -44,12 +45,23 @@ export const refreshAuthorization = (reason: Reason = 'manual') =>
         const signal = getSessionSignal();
         const check = coordination(getState);
         if (check.paused) return Promise.resolve();
+        const expiry = getState().auth.user.expiresAt;
+        if (expiry !== undefined && Date.now() >= expiry) {
+            dispatch(onLogout('La sesión ha caducado. Inicia sesión de nuevo.'));
+            return Promise.resolve();
+        }
         if (check.pending?.signal === signal) {
             if (reason === 'forbidden') check.forbiddenAt = Date.now();
+            if (reason === 'renewal') return check.pending.promise.then(() => {
+                if (!signal.aborted) return refreshAuthorization('renewal')(dispatch, getState);
+            });
             return check.pending.promise;
         }
         const now = Date.now();
-        if ((reason === 'passive' || reason === 'interval') && getState().auth.authorizationError !== null) return Promise.resolve();
+        if (reason !== 'manual' && getState().auth.authorizationError !== null) return Promise.resolve();
+        const rotate = reason !== 'forbidden' && expiry !== undefined &&
+            renewalDelay(getState().auth.user.renewAt ?? expiry - 60_000, now) === 0;
+        if (reason === 'renewal' && !rotate) return Promise.resolve();
         if (reason === 'passive' && now - check.passiveAt < AUTHORIZATION_INTERVAL) return Promise.resolve();
         if (reason === 'forbidden' && now - check.forbiddenAt < FORBIDDEN_COOLDOWN) return Promise.resolve();
         check.passiveAt = now;
@@ -58,8 +70,19 @@ export const refreshAuthorization = (reason: Reason = 'manual') =>
         const controller = new AbortController();
         const promise = (async () => {
             try {
-                const user = await authService.checkSession(AbortSignal.any([signal, controller.signal, AbortSignal.timeout(10_000)]));
-                if (!signal.aborted && !controller.signal.aborted) dispatch(onSessionRefreshed(user));
+                const requestSignal = AbortSignal.any([signal, controller.signal, AbortSignal.timeout(10_000)]);
+                let user = await authService[rotate ? 'refresh' : 'checkSession'](requestSignal);
+                if (!signal.aborted && !controller.signal.aborted && user.correo !== getState().auth.user.correo &&
+                    (user.roles === undefined || user.permisos === undefined)) {
+                    dispatch(onLogout('La cuenta ha cambiado. Inicia sesión de nuevo.'));
+                    return;
+                }
+                // The current /me only returns identity. An explicit permission
+                // update may rotate; passive checks and a 403 never do so.
+                if (reason === 'manual' && !rotate && (user.roles === undefined || user.permisos === undefined) && !requestSignal.aborted) {
+                    user = await authService.refresh(requestSignal);
+                }
+                if (!signal.aborted && !controller.signal.aborted) dispatch(onSessionRefreshed({ ...getState().auth.user, ...user }));
             } catch (error) {
                 if (signal.aborted || controller.signal.aborted) return;
                 if (getApiErrorKind(error) === 'unauthenticated') dispatch(onLogout());

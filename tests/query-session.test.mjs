@@ -31,7 +31,7 @@ test('infraestructura Query y aislamiento de sesión con autenticación y filtro
     const originalAdapter = api.defaults.adapter;
     t.after(() => { api.defaults.adapter = originalAdapter; client.clear(); });
     const session = name => ({ nombre: name, correo: `${name}@example.test`, roles: [], permisos: [] });
-    const authResponse = name => ({ user: { name, email: `${name}@example.test` }, roles: [], permissions: [] });
+    const authResponse = name => ({ token_type: 'bearer', expires_in: 3600, user: { name, email: `${name}@example.test` }, roles: [], permissions: [] });
     const reply = (config, data) => ({ config, data, status: 200, statusText: 'OK', headers: {} });
     const deferred = () => {
         let resolve, reject;
@@ -42,6 +42,7 @@ test('infraestructura Query y aislamiento de sesión con autenticación y filtro
     const intercept = () => {
         const pending = [];
         api.defaults.adapter = config => {
+            if (config.url === '/csrf-cookie') return Promise.resolve(reply(config, ''));
             const gate = deferred();
             pending.push({ ...gate, config, finish: data => gate.resolve(reply(config, data)) });
             return gate.promise;
@@ -190,7 +191,9 @@ test('infraestructura Query y aislamiento de sesión con autenticación y filtro
             store.dispatch(auth.onLogout());
             const pending = intercept();
             const old = store.dispatch(oldRequest());
+            await tick();
             const current = store.dispatch(authThunks.startLoginWithEmailPassword(credentials));
+            await tick();
             assert.equal(pending[0].config.signal.aborted, true);
             pending[1].finish(authResponse('B'));
             await current;
@@ -198,6 +201,7 @@ test('infraestructura Query y aislamiento de sesión con autenticación y filtro
             await old;
             assert.equal(store.getState().auth.user.nombre, 'B');
             const beforeLogout = store.dispatch(oldRequest());
+            await tick();
             const logout = store.dispatch(authThunks.startLogout());
             pending[3].finish({});
             await logout;

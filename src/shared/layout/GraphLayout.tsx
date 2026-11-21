@@ -1,5 +1,5 @@
 import { canAccess, accessDestinations } from '../../modules/auth/access';
-import { IconButton, styled, AppBar, Box, CssBaseline, Divider, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from '@mui/material';
+import { Alert, IconButton, styled, AppBar, Box, CssBaseline, Divider, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import { ReactNode, useState } from 'react';
 import { AccountCircle, Logout, Person, RecentActors, Map, ContactEmergency, SignalCellularAlt, Inventory2, FormatListBulleted, HomeRepairServiceOutlined, Vaccines, AllInbox, Category } from '@mui/icons-material';
@@ -11,6 +11,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { useNavigate, useLocation } from 'react-router';
 import { useThemeContext } from '../../theme/themeState';
 import { Brightness4, Brightness7 } from "@mui/icons-material";
+import { getApiErrorText } from '../../api/apiErrors';
 
 const drawerWidth = 240;
 
@@ -35,6 +36,8 @@ export const GrapLayout = ({ children, title = '', window }: GrapLayoutProps) =>
     const [mobileOpen, setMobileOpen] = useState(false);
     const [isClosing, setIsClosing] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
+    const [logoutError, setLogoutError] = useState<string | null>(null);
     const refreshPermissions = async () => {
         setRefreshing(true);
         try { await dispatch(refreshAuthorization()); }
@@ -42,10 +45,13 @@ export const GrapLayout = ({ children, title = '', window }: GrapLayoutProps) =>
     };
     const { mode, toggleMode } = useThemeContext();//para modo oscuro
 
-    const onLogout = () => {
-        void dispatch(startLogout()).catch(() => {
-            // A failed or superseded logout retains the current session.
-        });
+    const onLogout = async () => {
+        if (loggingOut) return;
+        setLoggingOut(true);
+        setLogoutError(null);
+        try { await dispatch(startLogout()); }
+        catch (error) { setLogoutError(getApiErrorText(error)); }
+        finally { setLoggingOut(false); }
     }
     const handleDrawerClose = () => {
         setIsClosing(true);
@@ -169,13 +175,14 @@ export const GrapLayout = ({ children, title = '', window }: GrapLayoutProps) =>
                     >
                         {mode === 'dark' ? <Brightness7 /> : <Brightness4 />}
                     </IconButton>
-                    <IconButton color="inherit" aria-label="Actualizar permisos" disabled={refreshing}
+                    <IconButton color="inherit" aria-label="Actualizar permisos" disabled={refreshing || loggingOut}
                         onClick={() => void refreshPermissions()}><RefreshIcon /></IconButton>
                     <IconButton
                         color="inherit"
                         aria-label="Cerrar sesión"
+                        disabled={loggingOut}
                         edge="end"
-                        onClick={onLogout}
+                        onClick={() => void onLogout()}
                     >
                         <Logout />
                     </IconButton>
@@ -222,6 +229,7 @@ export const GrapLayout = ({ children, title = '', window }: GrapLayoutProps) =>
                 sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, sm: 3 }, width: '100%' }}
             >
                 <DrawerHeader />
+                {logoutError && <Alert severity="error" sx={{ mb: 2 }}>{logoutError}</Alert>}
                 {children}
                 {title}
             </Box>

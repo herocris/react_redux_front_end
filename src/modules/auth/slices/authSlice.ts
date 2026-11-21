@@ -50,7 +50,7 @@ export const authSlice = createSlice({
         onSessionRefreshed: (state, { payload }: PayloadAction<SessionUser>) => {
             if (state.status !== 'authenticated') return;
             if (authorizationChanged(state, payload)) state.authorizationRevision++;
-            state.user = payload;
+            state.user = { ...state.user, ...payload };
             state.authorizationError = null;
         },
         onAuthorizationFailure: (state, { payload }: PayloadAction<string>) => {

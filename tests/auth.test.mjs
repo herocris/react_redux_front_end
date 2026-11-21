@@ -22,15 +22,16 @@ test('autenticación: contratos del service y transiciones de sesión', async t 
     const selectors = await server.ssrLoadModule('/src/modules/auth/selectors.ts');
     const originalAdapter = api.defaults.adapter;
     t.after(() => { api.defaults.adapter = originalAdapter; });
+    t.mock.method(Date, 'now', () => 100_000);
     const credentials = { email: 'session@example.test', password: 'secret-test' };
     const registration = { ...credentials, name: 'Sesión', passwordConfirmation: credentials.password };
-    const response = {
+    const response = { token_type: 'bearer', expires_in: 3600,
         user: { name: registration.name, email: credentials.email },
         roles: ['administrador', 'operador'],
         permissions: ['drug.view'],
     };
     const session = { nombre: registration.name, correo: credentials.email,
-        roles: response.roles, permisos: response.permissions };
+        roles: response.roles, permisos: response.permissions, expiresAt: 3_700_000, renewAt: 3_640_000 };
     const reply = (config, data = response) => ({ data, status: 200, statusText: 'OK', headers: {}, config });
     const newStore = () => configureStore({ reducer: { auth: authSlice.reducer } });
 
@@ -57,26 +58,27 @@ test('autenticación: contratos del service y transiciones de sesión', async t 
         for (const [path, payload, call, expected] of [
             ['/login', credentials, () => authService.login(credentials), session],
             ['/register', { name: registration.name, ...credentials }, () => authService.register(registration), session],
-            ['/refresh', undefined, () => authService.checkSession(controller.signal), session],
+            ['/me', undefined, () => authService.checkSession(controller.signal), session],
             ['/logout', undefined, () => authService.logout(), undefined],
         ]) {
             api.defaults.adapter = async config => {
-                assert.equal(config.method, 'post');
+                if (config.url === '/csrf-cookie') { assert.equal(config.method, 'get'); return reply(config, undefined); }
+                assert.equal(config.method, path === '/me' ? 'get' : 'post');
                 assert.equal(config.url, path);
                 assert.equal(config.withCredentials, true);
                 assert.deepEqual(config.data ? JSON.parse(config.data) : undefined, payload);
-                if (path === '/refresh') {
+                if (path === '/me') {
                     assert.equal(config.signal.aborted, false);
                     controller.abort();
                     assert.equal(config.signal.aborted, true);
                 }
                 return reply(config);
             };
-            if (path === '/refresh') await assert.rejects(call(), axios.isCancel);
+            if (path === '/me') await assert.rejects(call(), axios.isCancel);
             else assert.deepEqual(await call(), expected);
         }
         api.defaults.adapter = async config => reply(config, { user: session });
-        assert.deepEqual(await authService.register(registration), session);
+        await assert.rejects(authService.register(registration));
     });
 
     await t.test('los cuatro métodos propagan la causa HTTP, red y valores desconocidos', async () => {
@@ -125,7 +127,7 @@ test('autenticación: contratos del service y transiciones de sesión', async t 
             const store = newStore();
             api.defaults.adapter = async config => {
                 assert.equal(store.getState().auth.status, 'checking');
-                if (!success) throw { error: 'Sin sesión.' };
+                if (!success) throw { error: 'Sin sesión.', code: 401 };
                 return reply(config);
             };
             await store.dispatch(thunks.checkAuthToken());
@@ -145,7 +147,7 @@ test('autenticación: contratos del service y transiciones de sesión', async t 
             assert.equal(store.getState().auth.status, 'not-authenticated');
             assert.equal(store.getState().auth.errorMessage, 'Acceso rechazado.');
             let finish;
-            api.defaults.adapter = config => new Promise(resolve => { finish = () => resolve(reply(config)); });
+            api.defaults.adapter = config => config.url === '/csrf-cookie' ? Promise.resolve(reply(config)) : new Promise(resolve => { finish = () => resolve(reply(config)); });
             const pending = store.dispatch(request());
             await new Promise(resolve => setImmediate(resolve));
             assert.equal(store.getState().auth.status, 'not-authenticated');
@@ -165,7 +167,7 @@ test('autenticación: contratos del service y transiciones de sesión', async t 
         await assert.rejects(store.dispatch(thunks.startLogout()), error => error === reason);
         assert.equal(store.getState().auth.status, 'authenticated');
         let finish;
-        api.defaults.adapter = config => new Promise(resolve => { finish = () => resolve(reply(config)); });
+        api.defaults.adapter = config => config.url === '/csrf-cookie' ? Promise.resolve(reply(config)) : new Promise(resolve => { finish = () => resolve(reply(config)); });
         const pending = store.dispatch(thunks.startLogout());
         await new Promise(resolve => setImmediate(resolve));
         assert.deepEqual(store.getState().auth.user, session);

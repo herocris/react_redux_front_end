@@ -65,12 +65,14 @@ export const checkAuthToken = () => {
     return async (dispatch: Dispatch): Promise<void> => {
         const request = beginAuthRequest(dispatch);
         try {
-            const user = await authService.checkSession(request.signal);
+            await authService.checkSession(request.signal);
+            // /me establishes validity; only then rotate to obtain a known lifetime.
+            const user = await authService.refresh(request.signal);
             if (request.isCurrent()) dispatch(onLogin(user));
         } catch (error) {
             if (!request.isCurrent()) return;
-            // A forbidden session check is not proof that the session expired.
-            if (getApiErrorKind(error) === 'forbidden') throw error;
+            // Only a 401 establishes that cookie authentication is no longer valid.
+            if (getApiErrorKind(error) !== 'unauthenticated') throw error;
             dispatch(onLogout());
         }
     };

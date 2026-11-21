@@ -89,7 +89,7 @@ test('P05: actualización de autorizaciones en la sesión existente', async t =>
         store.dispatch(auth.onLogin(user()));
         const held = gate(); let refreshes = 0, writes = 0;
         api.defaults.adapter = async config => {
-            if (config.url === '/refresh') { refreshes++; await held.promise; return reply(config, body(user())); }
+            if (config.url === '/me') { refreshes++; await held.promise; return reply(config, body(user())); }
             writes++;
             throw new axios.AxiosError('Forbidden', 'ERR_BAD_REQUEST', config, undefined, { ...reply(config, { error: 'Denied' }), status: 403 });
         };
@@ -158,7 +158,7 @@ test('P05: actualización de autorizaciones en la sesión existente', async t =>
             store.dispatch(auth.onLogin(user()));
             const refresh = gate(), logout = gate(); let count = 0;
             api.defaults.adapter = async config => {
-                if (config.url === '/refresh') { count++; await refresh.promise; return reply(config, body(user([]))); }
+                if (config.url === '/me') { count++; await refresh.promise; return reply(config, body(user([]))); }
                 await logout.promise;
                 if (fails) throw new Error('logout failed');
                 return reply(config, {});

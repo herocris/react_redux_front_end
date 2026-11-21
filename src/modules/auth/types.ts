@@ -30,6 +30,8 @@ export type AuthStatus = 'checking' | 'authenticated' | 'not-authenticated';
 export type SessionPermission = string;
 export type SessionRole = string;
 export interface SessionUser {
+    expiresAt?: number;
+    renewAt?: number;
     nombre: string;
     correo: string;
     roles?: SessionRole[];
@@ -37,12 +39,13 @@ export interface SessionUser {
 }
 
 export interface SessionResponse {
+    token_type: 'bearer';
+    expires_in: number;
     user: { name: string; email: string };
     roles: SessionRole[];
     permissions: SessionPermission[];
 }
-// Registration previously consumed data.user directly; retain that shape too.
-export type RegisterResponse = { user: SessionUser } | SessionResponse;
+export type RegisterResponse = SessionResponse;
 
 export type AuthError = string;
 export interface AuthState {
