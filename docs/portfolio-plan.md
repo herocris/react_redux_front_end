@@ -261,6 +261,11 @@ Reutiliza MUI/tema, comprueba aspecto y navegación en escritorio/móvil y regis
 capturas sin datos personales. Actualiza el informe del tema y ambos progresos.
 ```
 
+Ampliación posterior solicitada el 21/11/2026: el dashboard incorpora métricas
+y visualizaciones desde los endpoints vigentes. Sustituye la decisión inicial
+de navegación exclusiva sin reabrir P10 ni los demás hitos. Alcance y límites
+en [el informe del dashboard](verification-dashboard-2026-11-21.md).
+
 ## P11 — Revisión visual, móvil y accesibilidad
 
 ```text

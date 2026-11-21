@@ -867,3 +867,39 @@ restablecimiento completo y límites de autorización/accesibilidad se mantienen
 explícitos. Siguiente acción pendiente: recibir la URL para retomar P14.
 O01/O02 siguen sin iniciar y requieren solicitud expresa. Sin commits, push,
 despliegues, publicaciones ni escrituras backend.
+
+## Dashboard ampliado — 21 de noviembre de 2026
+
+Implementada la solicitud posterior a P15: panel analítico inspirado en la
+referencia Valex, con tres tarjetas, mapa, barras mensuales de hechos, ranking,
+distribución por registros, recientes y actividad. Se conservan accesos y
+permisos independientes; services y Query por dominio, período local con RHF,
+carga diferida, sesión y filtros Redux existentes. Sin nuevas dependencias.
+
+La API local confirma que los gráficos antiguos suman cantidades de productos;
+las barras nuevas cuentan padres únicos desde el listado. Lectura ordenada
+y acotada a veinte páginas, sin resultados parciales ante fallos o límite.
+Las tarjetas/distribución se circunscriben a las coincidencias del mapa para
+catálogos actuales, con gramos/unidades y cobertura explícitos. Actividad global
+identificada como independiente del período. Backend intacto.
+
+283/283 pruebas, lint y build aprobados. Playwright MCP sobre preview final,
+ocho grupos simulados aprobados; permisos, teclado del mapa, cambios rápidos,
+errores, reintentos, vacío y móviles 390/320, sin errores JS ni avisos. Tres
+capturas sintéticas inspeccionadas. Lectura local real: observados 936 hechos y
+448 coincidencias en el intervalo inicial, sin considerarlos cifras oficiales
+ni auditoría independiente. Sin escrituras de negocio. Corregido callback de
+zoom Leaflet tardío; registros móviles legibles y barra superior conservada.
+
+[Informe, decisiones, versiones, límites y evidencias](verification-dashboard-2026-11-21.md).
+README y guía de agentes actualizados; P10 anterior sigue como histórico.
+Tarea completada dentro del frontend. Una agregación backend sería necesaria
+para superar el presupuesto de lectura y disponer de una instantánea consistente.
+P14 público y los límites anteriores siguen pendientes; O01/O02 no ejecutados.
+Cambios previos del workspace preservados; sin commits, push ni publicación.
+
+Consolidación solicitada el 21/11: autenticación y contrato de cookies/CSRF en
+`1ce8ecb`, corrección de parámetros de subdecomisos en `aba3697` y dashboard con
+pruebas en `1632734`. Documentación y capturas se consolidan por separado,
+incluida esta entrada. Verificaciones del mismo código reutilizadas; sin cambios
+funcionales adicionales, push, despliegue o avance de los pendientes del plan.

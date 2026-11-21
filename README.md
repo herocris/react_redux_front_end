@@ -17,7 +17,10 @@ dispone de las herramientas que permiten sus permisos efectivos.
 - Gráficos de barras, líneas o pastel y tabla de valores; ubicaciones y mapa de
   calor con filtros compartidos entre las vistas de análisis.
 - Tema claro/oscuro, vistas adaptables a móvil y estados de carga, vacío, error
-  y recuperación. El panel ofrece accesos según permisos, sin indicadores agregados.
+  y recuperación. Panel con resumen de doce meses, mapa, tarjetas de subdecomisos,
+  ranking territorial, registros recientes y accesos según permisos. Las tarjetas
+  se limitan a las coincidencias del mapa y las categorías actuales; el resumen
+  mensual tiene una lectura acotada, sin publicar totales incompletos.
 
 ## Vista del producto
 
@@ -25,11 +28,13 @@ Capturas locales verificadas visualmente, con sesión y datos ficticios y API
 simulada. Sus cifras no son estadísticas oficiales ni acreditan un despliegue
 público. Procedencia en los informes de
 [producto](docs/verification-product-p10-2026-11-12.md) y
-[accesibilidad](docs/verification-accessibility-p11-2026-11-12.md).
+[accesibilidad](docs/verification-accessibility-p11-2026-11-12.md) y
+[dashboard](docs/verification-dashboard-2026-11-21.md).
 
-**Panel de inicio:** accesos a registros y análisis según permisos.
+**Panel de inicio:** indicadores del período y accesos según permisos. En esta
+captura, tanto los registros como las teselas del mapa son simulados.
 
-![Panel de Decomisos con accesos a registros, gráficos, mapa y catálogos](docs/screenshots/p10-dashboard-desktop.png)
+![Panel con tres tarjetas, barras mensuales, mapa, ranking y decomisos recientes ficticios](docs/screenshots/dashboard-desktop-2026-11-21.png)
 
 **Análisis en tema oscuro:** filtros y tabla con los mismos valores del gráfico.
 

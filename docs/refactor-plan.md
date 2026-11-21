@@ -5,6 +5,11 @@ de autorización, integración y presentación para reclutadores tienen prompts
 independientes en [el plan de portafolio](portfolio-plan.md), con su
 [progreso](portfolio-progress.md). No se reabren los pasos cerrados por leerlos.
 
+Ampliación solicitada el 21/11/2026: dashboard con datos de los endpoints
+existentes, manteniendo la arquitectura vigente. Sustituye la decisión de P10
+de ofrecer únicamente navegación; no reabre los 16 pasos ni autoriza cambios
+backend. Alcance y límites en [el informe](verification-dashboard-2026-11-21.md).
+
 ## Cómo usar este documento
 
 La decisión acordada es usar **TanStack Query** para los datos remotos,

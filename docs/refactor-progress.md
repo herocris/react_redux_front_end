@@ -1,5 +1,66 @@
 # Progreso de la refactorización
 
+## Corrección de parámetros en subdecomisos — 18 de noviembre de 2026
+
+Los listados de `drugConfiscation`, `weaponConfiscation` y
+`ammunitionConfiscation` omiten `sort_by` y `type` de sus URL, incluso si el
+consumidor proporciona valores. Se conserva el contrato público `ListParams`,
+padre, página, tamaño, búsqueda, señal y adaptación de respuestas. Esto evita
+enviar los valores vacíos que Laravel rechaza con 422 en la edición del decomiso.
+El listado principal conserva sus parámetros de ordenación.
+
+Verificación: **66/66 pruebas relevantes aprobadas** (`confiscation-save` y
+`sublist-pagination`), incluidos casos de orden vacío e informado en los tres
+services; lint con cero advertencias, build y diff sin errores. HTTP simulado
+en las pruebas; no se ejecutó navegador ni comprobación contra Laravel real.
+La comprobación real de la pantalla queda pendiente. No cambian el
+[plan](refactor-plan.md) ni los pasos cerrados. Cambios previos del workspace
+conservados; artefacto TypeScript del build restaurado.
+
+## Adaptación JWT por cookies y CSRF — 17 de noviembre de 2026
+
+**Actualización posterior: `/me` corregido y verificado.** Respuesta real con
+usuario, 1 rol y 73 permisos como nombres sin duplicados, sin JWT en JSON ni nueva
+cookie JWT. Cuatro grupos Playwright reales aprobados: login/CSRF, actualización
+de permisos mediante `/me` sin refresh, recarga y logout. Script real adaptado al
+contrato, cero excepciones. No requiere cambiar lógica de aplicación; se
+reutilizan sus 272 pruebas/build y se repite lint del script. No se han modificado
+asignaciones para acreditar revocaciones reales: esa verificación no se infiere
+del contrato observado. El pendiente de estructura/integración de `/me` se cierra;
+las referencias al diagnóstico inicial que siguen son históricas. Detalles en
+la actualización del [informe](verification-auth-cookies-2026-11-17.md).
+
+Tarea independiente solicitada con contrato Laravel. Los 16 pasos permanecen
+cerrados y no se avanza el portafolio. Cliente Axios con cookies/XSRF actual,
+preparación CSRF de login/registro, recuperación por `/me` y refresh para obtener
+vigencia, renovación por `expires_in`, expiración al reanudar y deduplicación por
+store. 401 retira sesión sin refresh; 403 comprueba `/me` sin rotación; 419 recupera
+cookie sin repetir operación; 422 conserva validación; 429 respeta Retry-After
+legible. Logout muestra fallos y admite reintento explícito. Redux sigue siendo
+el único propietario de sesión, con cancelación/limpieza y permisos conservados.
+
+**272/272 pruebas Node, lint con cero advertencias y build aprobados.** Playwright
+MCP: ocho grupos simulados aprobados, cero excepciones/consola inesperada; cuatro
+grupos reales desde `http://localhost:5174` (login/CSRF, permisos/refresh, recarga
+y logout), JWT HttpOnly comprobado y cookie eliminada al salir. Sin registro real
+de cuentas, instalaciones, commits, push ni despliegues. Artefacto TypeScript
+restaurado. Fallos iniciales de fixtures/peticiones adicionales y exposición CORS
+corregidos; los resultados finales corresponden al código actual.
+
+Laravel admite CORS con credenciales para localhost 5173/5174 y ya expone
+Retry-After. 5175 falla CORS: valor exacto para admitirlo en el informe. Cookies
+locales legibles donde procede, path `/`, Strict y HTTP sin Secure. Producción sin
+dominios confirmados. `/me` real solo devuelve usuario; actualización pasiva de
+roles/permisos sin rotar requiere ampliar ese endpoint. Se conserva autorización
+conocida y se actualiza en login/registro/renovación o en acción manual explícita.
+Esta limitación sustituye la garantía histórica de detección P05 cada minuto;
+403 sigue protegido por backend y nunca implica refresh automático.
+
+Archivos, configuración exacta propuesta, fuentes/versiones, ensayos y límites
+(ventana máxima, cuotas reales, varias pestañas y producción) en
+[informe de autenticación](verification-auth-cookies-2026-11-17.md).
+El [plan original](refactor-plan.md) no cambia. P14 continúa parcial.
+
 ## Estado al 9 de noviembre de 2026
 
 Se consolidaron los cambios anteriores en 12 commits locales y se prepararon
@@ -2350,3 +2411,30 @@ P15 documental completado; demo/producción sin acreditar y P14 parcial.
 Siguiente acción: recibir URL accesible para su matriz pública. O01/O02 sin
 iniciar; límites anteriores conservados. Detalle en el
 [progreso de portafolio](portfolio-progress.md#p15--presentación-del-producto-12-de-noviembre-de-2026).
+
+## Dashboard ampliado — 21 de noviembre de 2026
+
+Solicitud independiente completada: tres tarjetas, barras de doce meses de
+hechos únicos, mapa, ranking territorial, distribución por subregistros,
+recientes y actividad, con período aplicado y consumidores autorizados.
+Services/Query por dominio, sesión/filtros Redux intactos, RHF y carga diferida.
+Se sustituye la decisión histórica de P10 de tener solo navegación.
+Tarjetas/mapa se limitan a categorías actuales; agregados de padres usan lectura
+acotada a veinte páginas, sin publicar totales parciales. Sin cambios backend.
+
+283/283 pruebas, lint y build correctos. Playwright MCP: ocho grupos simulados
+en producción local aprobados; escritorio claro/oscuro y móvil 390/320 revisados,
+sin excepciones ni avisos. Recorrido real de lectura: 936 hechos y 448
+coincidencias del mapa observados en el período inicial. Sin escrituras de
+negocio, dependencias, commits ni despliegues. Cambios previos conservados.
+Límites de volumen, cobertura, paginación y evidencias en
+[informe del dashboard](verification-dashboard-2026-11-21.md).
+P14 público y los demás pendientes anteriores mantienen su estado.
+
+Consolidación solicitada el 21/11: `1ce8ecb` registra autenticación por
+cookies/CSRF y sus pruebas/informe; `aba3697`, los parámetros de subdecomisos;
+`1632734`, el dashboard y sus pruebas. Las guías, planes, progresos, informe y
+capturas del dashboard se registran en un commit documental separado.
+Se reutilizan las 283 pruebas, lint, build y recorridos del mismo código, sin
+repetir verificaciones ni modificar funcionalidad. Diff e índice revisados.
+Sin push ni despliegue; los pendientes anteriores se conservan.

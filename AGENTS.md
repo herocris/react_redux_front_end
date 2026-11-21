@@ -161,17 +161,35 @@ el backend. Mantener los cambios dentro de la tarea solicitada.
   los consulta desde la sesión Redux. Los guards se sitúan antes de montar vistas
   con consultas. No inferir acceso por roles ni duplicar permisos en Query/contextos.
   El backend conserva la decisión efectiva; los rechazos no se tratan como éxito.
-- P10: el panel de inicio es navegación sin consultas ni métricas. Requiere
-  `dashboard.view`; cada acceso visible comprueba sus propios permisos y
-  dependencias. No reintroducir las dependencias globales del antiguo demo.
-- Revalidación en vivo (P05): usar `refreshAuthorization` y el `/refresh` existente,
-  sin otra sesión en Query. `onSessionRefreshed` conserva filtros para la misma
+- Dashboard ampliado por solicitud del 21/11: requiere `dashboard.view`;
+  cada bloque y acceso comprueba sus permisos y dependencias antes de consultar.
+  El resumen mensual/ranking/recientes usa `confiscation.view`; mapa, tarjetas
+  y distribución usan `map.view` y sus catálogos; actividad usa `activity.view`.
+  El período de doce meses es local al panel, separado de los filtros aplicados
+  compartidos entre gráficos y mapa. Las tarjetas/distribución describen las
+  coincidencias del mapa para categorías actuales, no totales históricos globales.
+  Lectura mensual acotada y sin totales parciales; detalles y límites en
+  [el informe del dashboard](docs/verification-dashboard-2026-11-21.md).
+  P10 sin métricas queda como referencia histórica. No reintroducir dependencias
+  globales del antiguo demo ni datos constantes en el producto.
+- Revalidación (P05, adaptación de cookies del 17/11): `refreshAuthorization`
+  comprueba `/me`; 403 nunca rota JWT. La renovación usa `/refresh` antes de
+  `expires_in`, sin recuperar un 401 ni un JWT ya expirado. Login/registro
+  inicializan CSRF; el cliente envía cookies/XSRF actuales. Un 419 recupera CSRF
+  sin reenviar la operación; 429 respeta Retry-After cuando es legible por CORS.
+  No crear otra sesión en Query. `onSessionRefreshed` conserva filtros para la misma
   cuenta; cambios de roles/permisos o fallos de comprobación retiran transporte,
   cachés y consumidores mediante `authorizationRevision`. Un refresh idéntico
   conserva formularios. `onLogin` sigue siendo una frontera completa de sesión.
   El 403 agrupa una comprobación limitada, sin repetir la operación; excluir
   endpoints auth y respuestas retiradas. Política, tiempos y límites en el
-  [informe de autorización](docs/verification-access-control-2026-11-10.md).
+  [informe histórico de autorización](docs/verification-access-control-2026-11-10.md).
+  `/me` local ya entrega usuario, roles y permisos (verificado el 17/11).
+  Las comprobaciones pasivas y manuales consumen esa autorización sin rotar JWT;
+  no reintroducir refresh ante 403. La compatibilidad con respuestas antiguas
+  sin permisos se conserva, pero no es el contrato local vigente. Configuración,
+  pruebas y límites en el
+  [informe de cookies/CSRF](docs/verification-auth-cookies-2026-11-17.md).
 - PascalCase para componentes y tipos, `useX` para hooks y camelCase para
   funciones y variables. Respetar el formato local, sin reformateos masivos.
 - Componentes para presentación/formularios y hooks para coordinación. Aplicar
