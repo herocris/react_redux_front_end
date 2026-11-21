@@ -57,7 +57,9 @@ test('confiscaciones: contratos, consultas anidadas, escrituras y sesión', asyn
                 api.defaults.adapter = async config => {
                     assert.equal(config.withCredentials, true);
                     assert.ok(config.signal);
-                    assert.match(config.url, /page=2&sort_by=identificador&type=desc&per_page=5&observacion=a/);
+                    assert.equal(config.url, main
+                        ? '/confiscation?page=2&sort_by=identificador&type=desc&per_page=5&observacion=a'
+                        : `/${domain}/7/confiscation?page=2&per_page=5&observacion=a`);
                     return reply(config, body(8, 2));
                 };
                 const p = { ...params, page: 2, per_page: 5, orderType: 'desc', search_by: 'observacion', valueSearch: 'a' };

@@ -18,10 +18,9 @@ const toEntity = ({ decomiso, droga, presentacion, ...rest }: Response): DrugCon
 });
 export const drugConfiscationService = {
     async list(parent: number, params: ListParams, signal?: AbortSignal) {
-        const { page, sortBy, orderType, per_page, search_by, valueSearch } = params;
-        const sort = sortBy === 'id' ? 'identificador' : sortBy;
+        const { page, per_page, search_by, valueSearch } = params;
         const { data } = await api.get<SublistResponse<Response>>(
-            `/drugConfiscation/${readId(parent)}/confiscation?page=${page}&sort_by=${sort}&type=${orderType}&per_page=${per_page}&${search_by}=${valueSearch}`, { signal });
+            `/drugConfiscation/${readId(parent)}/confiscation?page=${page}&per_page=${per_page}&${search_by}=${valueSearch}`, { signal });
         return { rows: data.data.map(toEntity), tableOptions: readSublistPagination(data, params) };
     },
     async create(values: DrugConfiscation, signal?: AbortSignal) {

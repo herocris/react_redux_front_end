@@ -27,6 +27,18 @@ test('P06: paginación vacía por padre en los tres subdecomisos', async t => {
             const client = createAppQueryClient();
             client.setDefaultOptions({ queries: { retry: false, gcTime: Infinity, staleTime: Infinity }, mutations: { retry: false, gcTime: Infinity } });
             t.after(() => client.clear());
+            await t.test('omite sort_by y type tanto vacíos como informados', async () => {
+                for (const sorting of [{ sortBy: '', orderType: '' }, { sortBy: 'cantidad', orderType: 'asc' }]) {
+                    api.defaults.adapter = async config => {
+                        const url = new URL(config.url, 'http://test');
+                        assert.equal(url.searchParams.has('sort_by'), false);
+                        assert.equal(url.searchParams.has('type'), false);
+                        assert.equal(config.url, `/${domain}/7/confiscation?page=2&per_page=2&cantidad=3`);
+                        return reply(config, { data: [], total: 2, current_page: 2, last_page: 1, per_page: 2 });
+                    };
+                    await service.list(7, { ...params, ...sorting });
+                }
+            });
             await t.test('vacío paginado conserva el total positivo del servidor sin sondeo', async () => {
                 let calls = 0;
                 const metadata = { total: 2, current_page: 2, last_page: 1, per_page: 2 };
@@ -47,7 +59,7 @@ test('P06: paginación vacía por padre en los tres subdecomisos', async t => {
                 await assert.rejects(service.list(7, params), error => /paginación/.test(error.error));
                 assert.equal(calls.length, 1);
             });
-            await t.test('fuera de rango conserva padre/filtro/orden/tamaño/señal y total positivo', async () => {
+            await t.test('fuera de rango conserva padre/filtro/tamaño/señal y total positivo', async () => {
                 const calls = [], controller = new AbortController();
                 api.defaults.adapter = async config => {
                     calls.push(config);
@@ -63,7 +75,7 @@ test('P06: paginación vacía por padre en los tres subdecomisos', async t => {
                     assert.equal(config.signal.aborted, false);
                     assert.equal(config.withCredentials, true);
                     assert.match(config.url, new RegExp(`/${domain}/7/confiscation`));
-                    assert.match(config.url, /sort_by=identificador&type=desc&per_page=2&cantidad=3/);
+                    assert.equal(config.url, `/${domain}/7/confiscation?page=2&per_page=2&cantidad=3`);
                 }
                 controller.abort();
                 assert.equal(calls[0].signal.aborted, true);
