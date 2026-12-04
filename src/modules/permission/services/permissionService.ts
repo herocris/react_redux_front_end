@@ -1,3 +1,5 @@
+import { readResource, readUpdatedResource, type ResourceResponse, type UpdateResponse } from '../../../api/resourceResponse';
+import { readTableOptions } from '../../../api/pagination';
 import { readId } from '../../../api/identifiers';
 import api from '../../../api/graphdataApi';
 import type {
@@ -15,8 +17,8 @@ const listUrl = ({ page, sortBy, orderType, per_page, search_by, valueSearch }: 
 
 export const permissionService = {
     async list(params: PermissionListParams, signal?: AbortSignal): Promise<PermissionListResult> {
-        const { data: { data, ...tableOptions } } = await api.get<PermissionListResponse>(listUrl(params), { signal });
-        return { permissions: data.map(toPermission), tableOptions };
+        const { data: response } = await api.get<PermissionListResponse>(listUrl(params), { signal });
+        return { permissions: response.data.map(toPermission), tableOptions: readTableOptions(response) };
     },
     async catalog(signal?: AbortSignal): Promise<PermissionEntity[]> {
         const permissions: PermissionEntity[] = [];
@@ -49,14 +51,15 @@ export const permissionService = {
         if (permissions.length !== expectedTotal) throw new Error('El catálogo de permisos está incompleto.');
         return permissions;
     },
-    // Se conserva el payload heredado, incluidos id/identificador si el consumidor los aporta.
     async create(permission: Permission, signal?: AbortSignal): Promise<PermissionEntity> {
-        const { data } = await api.post<PermissionResponse>('/permission', permission, { signal });
-        return toPermission(data);
+        const { nombre } = permission;
+        const { data } = await api.post<ResourceResponse<PermissionResponse>>('/permission', { nombre }, { signal });
+        return toPermission(readResource(data));
     },
-    async update(permission: Permission & { id: number }, signal?: AbortSignal): Promise<PermissionEntity> {
-        const { data } = await api.put<PermissionResponse>(`/permission/${readId(permission.id)}`, permission, { signal });
-        return toPermission(data);
+    async update(permission: Permission & { id: number }, signal?: AbortSignal): Promise<PermissionEntity | undefined> {
+        const { nombre } = permission;
+        const response = await api.put<UpdateResponse<PermissionResponse>>(`/permission/${readId(permission.id)}`, { nombre }, { signal });
+        return readUpdatedResource(response, toPermission);
     },
     async remove(id: number, signal?: AbortSignal): Promise<void> {
         await api.delete(`/permission/${readId(id)}`, { signal });

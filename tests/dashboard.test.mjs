@@ -23,7 +23,11 @@ test('dashboard: resumen íntegro, unidades, caché y cancelación', async t => 
     const period = overviewPeriod('2026-11', '2026-11-21');
     const reply = (config, data) => ({ config, data, status: 200, statusText: 'OK', headers: {} });
     const row = (identificador, fecha, municipalidad = 'Centro', departamento = 'Norte') => ({ identificador, fecha, municipalidad, departamento, observacion: 'Ejemplo', direccion: '', latitud: 14, longitud: -86 });
-    const pageResponse = (rows, total, current_page, last_page) => ({ data: rows, total, current_page, last_page, per_page: 100 });
+    const pageResponse = (rows, total, current_page, last_page) => ({
+        data: rows, success: true, message: 'OK',
+        links: { first: '/confiscation?page=1', last: `/confiscation?page=${last_page}`, prev: null, next: null },
+        meta: { total, current_page, last_page, per_page: 100, from: null, to: null, path: '/confiscation', links: [] },
+    });
 
     await t.test('doce meses con año, mes en curso y febrero bisiesto', () => {
         assert.deepEqual(period, { start_date: '2025-12-01', end_date: '2026-11-21' });

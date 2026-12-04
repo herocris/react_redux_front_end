@@ -1,5 +1,5 @@
+import type { PaginatedResponse } from "../../api/pagination";
 import type { ApiErrorMessage } from '../../api/apiErrors';
-import { TableOptions } from "../../shared/interfaces/sharedInterfaces"
 
 export interface Ammunition {
     id?: number,
@@ -21,6 +21,6 @@ export type AmmunitionResponse = Omit<Ammunition, 'id' | 'identificador' | 'logo
     logo: string;
 };
 
-export type AmmunitionListResponse = TableOptions & { data: AmmunitionResponse[] };
+export type AmmunitionListResponse = PaginatedResponse<AmmunitionResponse>;
 
 export type AmmunitionEntity = Omit<AmmunitionResponse, 'identificador'> & { id: number };

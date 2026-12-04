@@ -1,5 +1,5 @@
+import type { PaginatedResponse } from "../../api/pagination";
 import type { ApiErrorMessage } from '../../api/apiErrors';
-import { TableOptions } from "../../shared/interfaces/sharedInterfaces"
 
 export interface Drug {
     id?: number,
@@ -21,6 +21,6 @@ export type DrugResponse = Omit<Drug, 'id' | 'identificador' | 'logo'> & {
     logo: string;
 };
 
-export type DrugListResponse = TableOptions & { data: DrugResponse[] };
+export type DrugListResponse = PaginatedResponse<DrugResponse>;
 
 export type DrugEntity = Omit<DrugResponse, 'identificador'> & { id: number };

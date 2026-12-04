@@ -1,4 +1,4 @@
-import type { TableOptions } from "../../shared/interfaces/sharedInterfaces"
+import type { PaginatedResponse } from "../../api/pagination";
 
 export interface Activity {
     id: number,
@@ -15,4 +15,4 @@ export type ActivityResponse = Omit<Activity, 'id' | 'cambios'> & {
     identificador: number;
     cambios: unknown;
 };
-export type ActivityListResponse = TableOptions & { data: ActivityResponse[] };
+export type ActivityListResponse = PaginatedResponse<ActivityResponse>;

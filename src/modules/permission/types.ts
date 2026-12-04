@@ -1,3 +1,4 @@
+import type { PaginatedResponse } from "../../api/pagination";
 import type { ApiErrorMessage } from '../../api/apiErrors';
 import { TableOptions } from "../../shared/interfaces/sharedInterfaces"
 
@@ -40,4 +41,4 @@ export interface PermissionResponse {
     identificador: number,
     nombre: string,
 }
-export type PermissionListResponse = TableOptions & { data: PermissionResponse[] };
+export type PermissionListResponse = PaginatedResponse<PermissionResponse>;

@@ -60,12 +60,15 @@ test('confiscaciones: contratos, consultas anidadas, escrituras y sesión', asyn
                     assert.equal(config.url, main
                         ? '/confiscation?page=2&sort_by=identificador&type=desc&per_page=5&observacion=a'
                         : `/${domain}/7/confiscation?page=2&per_page=5&observacion=a`);
-                    return reply(config, body(8, 2));
+                    const { data, ...meta } = body(8, 2);
+                    return reply(config, { data, meta, links: {}, success: true, message: 'OK' });
                 };
                 const p = { ...params, page: 2, per_page: 5, orderType: 'desc', search_by: 'observacion', valueSearch: 'a' };
                 const result = await client.fetchQuery(list(7, p));
                 assert.equal(main ? result.rows[0].id : result.rows[0].identificador, 8);
                 assert.equal(result.tableOptions.total, 11);
+                assert.equal(result.tableOptions.current_page, 2);
+                assert.equal(result.tableOptions.last_page, 2);
                 if (!main) {
                     assert.equal(result.rows[0].decomiso, 7);
                     const relation = domain === 'drugConfiscation' ? 'droga' : domain === 'weaponConfiscation' ? 'arma' : 'municion';
@@ -74,7 +77,7 @@ test('confiscaciones: contratos, consultas anidadas, escrituras y sesión', asyn
                 } else {
                     api.defaults.adapter = async config => {
                         assert.equal(config.url, '/confiscation/7');
-                        return reply(config, response);
+                        return reply(config, { success: true, message: 'OK', data: response });
                     };
                     const detail = await client.fetchQuery(queries.confiscationDetailOptions(7));
                     assert.equal(detail.fecha, item.fecha);
@@ -96,10 +99,14 @@ test('confiscaciones: contratos, consultas anidadas, escrituras y sesión', asyn
                         assert.equal(config.method, main && operation === 'update' ? 'put' : 'post');
                         assert.equal(config.withCredentials, true);
                         if (main) {
-                            assert.deepEqual(JSON.parse(config.data), item);
+                            const { id, ...fields } = item;
+                            assert.equal(id, 7);
+                            assert.deepEqual(JSON.parse(config.data), fields);
                         } else {
                             assert.equal(config.data.get('decomiso'), '7');
                             assert.equal(config.data.get('cantidad'), '3');
+                            assert.equal(config.data.has('id'), false);
+                            assert.equal(config.data.has('identificador'), false);
                             if (operation === 'update') {
                                 assert.equal(config.data.get('_method'), 'PUT');
                                 assert.equal(config.data.has('foto'), photo instanceof File);
@@ -107,7 +114,7 @@ test('confiscaciones: contratos, consultas anidadas, escrituras y sesión', asyn
                             if (photo instanceof File) assert.equal(config.data.get('foto').name, 'prueba.png');
                             if (domain === 'drugConfiscation') assert.equal(config.data.get('peso'), '2.5');
                         }
-                        return reply(config, response);
+                        return reply(config, { success: true, message: 'OK', data: response });
                     };
                     await service[operation](values);
                 }

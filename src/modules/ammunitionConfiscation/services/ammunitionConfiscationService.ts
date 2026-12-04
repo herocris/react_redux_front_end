@@ -1,3 +1,4 @@
+import { readResource, readUpdatedResource, type ResourceResponse, type UpdateResponse } from '../../../api/resourceResponse';
 import { readId } from '../../../api/identifiers';
 import api from '../../../api/graphdataApi';
 import type { ListParams } from '../../../api/catalog';
@@ -23,9 +24,10 @@ export const ammunitionConfiscationService = {
         return { rows: data.data.map(toEntity), tableOptions: readSublistPagination(data, params) };
     },
     async create(values: AmmunitionConfiscation, signal?: AbortSignal) {
-        const { data } = await api.post<Response>('/ammunitionConfiscation', values,
+        const { cantidad, foto, decomiso, municion } = values;
+        const { data } = await api.post<ResourceResponse<Response>>('/ammunitionConfiscation', { cantidad, foto, decomiso, municion },
             { signal, headers: { 'Content-Type': 'multipart/form-data' } });
-        return toEntity(data);
+        return toEntity(readResource(data));
     },
     async update(values: AmmunitionConfiscation & { identificador: number }, signal?: AbortSignal) {
         const payload = new FormData();
@@ -36,9 +38,9 @@ export const ammunitionConfiscationService = {
 
         if (values.foto instanceof File) payload.append('foto', values.foto);
         payload.append('_method', 'PUT');
-        const { data } = await api.post<Response>(`/ammunitionConfiscation/${readId(values.identificador)}`, payload,
+        const response = await api.post<UpdateResponse<Response>>(`/ammunitionConfiscation/${readId(values.identificador)}`, payload,
             { signal, headers: { 'Content-Type': 'multipart/form-data' } });
-        return toEntity(data);
+        return readUpdatedResource(response, toEntity);
     },
     async remove(id: number, signal?: AbortSignal): Promise<void> {
         await api.delete(`/ammunitionConfiscation/${readId(id)}`, { signal });

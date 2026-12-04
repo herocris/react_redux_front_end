@@ -1,3 +1,4 @@
+import { readResource, readUpdatedResource, type ResourceResponse, type UpdateResponse } from '../../../api/resourceResponse';
 import { readId } from '../../../api/identifiers';
 import api from '../../../api/graphdataApi';
 import type { ListParams } from '../../../api/catalog';
@@ -24,9 +25,10 @@ export const drugConfiscationService = {
         return { rows: data.data.map(toEntity), tableOptions: readSublistPagination(data, params) };
     },
     async create(values: DrugConfiscation, signal?: AbortSignal) {
-        const { data } = await api.post<Response>('/drugConfiscation', values,
+        const { cantidad, peso, foto, decomiso, droga, presentacion } = values;
+        const { data } = await api.post<ResourceResponse<Response>>('/drugConfiscation', { cantidad, peso, foto, decomiso, droga, presentacion },
             { signal, headers: { 'Content-Type': 'multipart/form-data' } });
-        return toEntity(data);
+        return toEntity(readResource(data));
     },
     async update(values: DrugConfiscation & { identificador: number }, signal?: AbortSignal) {
         const payload = new FormData();
@@ -37,9 +39,9 @@ export const drugConfiscationService = {
         payload.append('presentacion', values.presentacion.toString());
         if (values.foto instanceof File) payload.append('foto', values.foto);
         payload.append('_method', 'PUT');
-        const { data } = await api.post<Response>(`/drugConfiscation/${readId(values.identificador)}`, payload,
+        const response = await api.post<UpdateResponse<Response>>(`/drugConfiscation/${readId(values.identificador)}`, payload,
             { signal, headers: { 'Content-Type': 'multipart/form-data' } });
-        return toEntity(data);
+        return readUpdatedResource(response, toEntity);
     },
     async remove(id: number, signal?: AbortSignal): Promise<void> {
         await api.delete(`/drugConfiscation/${readId(id)}`, { signal });

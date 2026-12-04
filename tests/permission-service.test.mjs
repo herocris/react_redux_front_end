@@ -47,7 +47,7 @@ test('permissionService: contratos HTTP sin Redux', async t => {
         assert.equal(empty.tableOptions.total, 0);
     });
 
-    await t.test('crear y actualizar conservan JSON, cookies y ambos campos de identificador', async () => {
+    await t.test('crear y actualizar envían solo nombre en JSON y usan el id en la ruta', async () => {
         for (const update of [false, true]) {
             for (const includeIdentifier of [false, true]) {
                 const values = { nombre: 'Nuevo', ...(includeIdentifier ? { identificador: 'read' } : {}), ...(update ? { id: 7 } : {}) };
@@ -57,8 +57,9 @@ test('permissionService: contratos HTTP sin Redux', async t => {
                     assert.equal(config.method, update ? 'put' : 'post');
                     assert.equal(config.withCredentials, true);
                     assert.match(config.headers.get('Content-Type'), /application\/json/);
-                    assert.deepEqual(JSON.parse(config.data), values);
-                    return success(config, { identificador: 7, nombre: 'Nuevo' });
+                    assert.deepEqual(JSON.parse(config.data), { nombre: values.nombre });
+                    const data = { identificador: 7, nombre: 'Nuevo' };
+                    return success(config, includeIdentifier ? data : { success: true, message: 'Guardado', data });
                 };
                 assert.deepEqual(await (update ? service.update(values) : service.create(values)), { id: 7, nombre: 'Nuevo' });
                 assert.deepEqual(values, before);
@@ -75,6 +76,21 @@ test('permissionService: contratos HTTP sin Redux', async t => {
             return success(config, undefined);
         };
         assert.equal(await service.remove(7), undefined);
+    });
+
+    await t.test('una confirmación de edición sin recurso no produce un falso error', async () => {
+        const values = { id: 7, nombre: 'Nuevo' };
+        for (const response of [
+            { status: 204, data: '' },
+            { status: 200, data: { success: true, message: 'Actualizado' } },
+            { status: 200, data: { success: true, message: 'Actualizado', data: null } },
+            { status: 200, data: { success: true, message: 'Actualizado', data: { nombre: 'Nuevo' } } },
+        ]) {
+            api.defaults.adapter = async config => ({ ...success(config, response.data), status: response.status });
+            assert.equal(await service.update(values), undefined);
+        }
+        api.defaults.adapter = async config => success(config, { success: false, message: 'Edición rechazada' });
+        await assert.rejects(service.update(values), error => error.error === 'Edición rechazada');
     });
 
     const operations = [

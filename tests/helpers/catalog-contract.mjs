@@ -41,13 +41,16 @@ export function catalogContractTests(domain, name) {
             for (const update of [false, true]) {
                 for (const logo of ['old.png', new File(['image'], 'new.png', { type: 'image/png' })]) {
                     for (const relations of [[], [1, 2]]) {
-                        const values = { ...item, logo, permisos: relations, roles: relations };
+                        const values = { ...item, identificador: 7, logo, permisos: relations, roles: relations,
+                            ...(name === 'user' ? { password: 'password-test' } : {}) };
                         api.defaults.adapter = async config => {
                             assert.equal(config.url, `/${name}${update ? '/7' : ''}`);
                             assert.equal(config.method, image ? 'post' : update ? 'put' : 'post');
                             assert.equal(config.withCredentials, true);
                             if (image) {
                                 assert.ok(config.data instanceof FormData);
+                                assert.equal(config.data.has('id'), false);
+                                assert.equal(config.data.has('identificador'), false);
                                 assert.equal(config.data.get('descripcion'), values.descripcion);
                                 if (update) {
                                     assert.equal(config.data.get('_method'), 'PUT');
@@ -56,9 +59,12 @@ export function catalogContractTests(domain, name) {
                                 } else assert.equal(logo instanceof File ? config.data.get('logo').name : config.data.get('logo'), logo instanceof File ? 'new.png' : 'old.png');
                             } else {
                                 assert.match(config.headers.get('Content-Type'), /application\/json/);
-                                assert.deepEqual(JSON.parse(config.data), JSON.parse(JSON.stringify(values)));
+                                assert.deepEqual(JSON.parse(config.data), name === 'user'
+                                    ? { nombre: values.nombre, correo: values.correo, password: values.password, roles: relations, permisos: relations }
+                                    : { nombre: values.nombre, permisos: relations });
                             }
-                            return reply(config, { identificador: 7, nombre: values.nombre, descripcion: values.descripcion, logo: 'old.png', permisos: relations, roles: relations });
+                            const data = { identificador: 7, nombre: values.nombre, descripcion: values.descripcion, logo: 'old.png', permisos: relations, roles: relations };
+                            return reply(config, { success: true, message: 'Guardado', data });
                         };
                         const result = await service[update ? 'update' : 'create'](values);
                         assert.equal(result.id, 7); assert.deepEqual(result.permisos, relations);

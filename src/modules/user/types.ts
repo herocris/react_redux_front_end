@@ -1,6 +1,6 @@
+import type { PaginatedResponse } from "../../api/pagination";
 import type { PermissionOptionsStatusProps } from '../permission/components/PermissionOptionsStatus';
 import type { ApiErrorMessage } from '../../api/apiErrors';
-import { TableOptions } from "../../shared/interfaces/sharedInterfaces";
 
 export interface User {
     id?: number,
@@ -29,6 +29,6 @@ export interface UserFormModalProps {
 export type UserPermission = number;
 export type UserRole = number;
 export type UserResponse = Omit<User, 'id' | 'identificador'> & { identificador: number };
-export type UserListResponse = TableOptions & { data: UserResponse[] };
+export type UserListResponse = PaginatedResponse<UserResponse>;
 
 export type UserEntity = Omit<UserResponse, 'identificador'> & { id: number };

@@ -1,5 +1,5 @@
+import type { PaginatedResponse } from "../../api/pagination";
 import type { ApiErrorMessage } from '../../api/apiErrors';
-import { TableOptions } from "../../shared/interfaces/sharedInterfaces"
 
 export interface Weapon {
     id?: number,
@@ -21,6 +21,6 @@ export type WeaponResponse = Omit<Weapon, 'id' | 'identificador' | 'logo'> & {
     logo: string;
 };
 
-export type WeaponListResponse = TableOptions & { data: WeaponResponse[] };
+export type WeaponListResponse = PaginatedResponse<WeaponResponse>;
 
 export type WeaponEntity = Omit<WeaponResponse, 'identificador'> & { id: number };

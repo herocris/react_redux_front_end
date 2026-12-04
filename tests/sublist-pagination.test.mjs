@@ -41,9 +41,9 @@ test('P06: paginación vacía por padre en los tres subdecomisos', async t => {
             });
             await t.test('vacío paginado conserva el total positivo del servidor sin sondeo', async () => {
                 let calls = 0;
-                const metadata = { total: 2, current_page: 2, last_page: 1, per_page: 2 };
-                api.defaults.adapter = async config => { calls++; return reply(config, { data: [], ...metadata }); };
-                const result = await service.list(7, params);
+                const metadata = { total: 2, current_page: 1, last_page: 1, per_page: 2 };
+                api.defaults.adapter = async config => { calls++; return reply(config, { data: [], meta: metadata }); };
+                const result = await service.list(7, { ...params, page: 1 });
                 assert.deepEqual(result.tableOptions, metadata);
                 assert.equal(calls, 1);
             });
