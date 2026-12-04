@@ -1,5 +1,123 @@
 # Progreso de la refactorización
 
+## Fotos privadas de subdecomisos — 4 de diciembre de 2026
+
+Se localizó uno de los PNG de la captura en el disco privado `evidence` de
+Laravel. El enlace público `/storage` apunta a otro disco y los sondeos
+respondieron 403. Los tres listados y formularios ahora solicitan las fotos
+guardadas por `/api/{dominio}/{id}/photo`, usando la sesión del navegador.
+La referencia de imagen sigue en el formulario y los archivos nuevos
+conservan su vista previa local.
+
+Playwright verificó la miniatura, edición y selección en alta en los tres
+paneles, con HTTP simulado que exigía cookie y devolvía PNG con
+`Content-Disposition: attachment` y `Cache-Control: private, no-store`.
+Pasaron 284 pruebas, lint y build. El endpoint real devuelve 401 sin sesión.
+Queda pendiente comprobar su 200 con una sesión autorizada en Laravel.
+
+## Vista previa de fotos de subdecomisos — 4 de diciembre de 2026
+
+El resolvedor compartido evita duplicar el prefijo público si la referencia
+ya lo incluye sin barra inicial. La miniatura y el formulario usan la misma
+URL resuelta y conservan la referencia original al guardar.
+
+Playwright comprobó con datos y medios simulados la miniatura, la foto
+existente al editar y la vista previa local de un PNG seleccionado en alta
+y edición de droga, arma y munición. Pasaron 284 pruebas, lint y build.
+La lectura real de los subdecomisos sin sesión devolvió 401. Queda pendiente
+confirmar la referencia y el estado HTTP de la foto concreta de la captura.
+
+## Campos enviados al guardar registros — 4 de diciembre de 2026
+
+La captura de edición de permisos mostró que Laravel rechaza el nombre
+interno del identificador. El frontend enviaba `id` en la URL y también en
+el JSON. Permisos, roles, usuarios y decomisos ahora construyen el JSON con
+los campos editables. Las altas multipart de catálogos y subdecomisos también
+seleccionan sus campos, y se conservan las ediciones multipart con
+`_method=PUT` y la política de archivos existente.
+
+Playwright reprodujo el recorrido de permisos con un servidor simulado que
+rechaza campos adicionales. Comprobó que la edición envía solo `nombre`,
+cierra el formulario y actualiza la fila. Pasaron 284 pruebas, lint y build.
+Pendiente confirmar la escritura con una sesión autenticada contra Laravel.
+
+## Confirmaciones de actualización sin recurso — 4 de diciembre de 2026
+
+Se revisaron las once operaciones de actualización. Las pantallas recargan
+sus consultas al guardar y no necesitan recibir el registro en la respuesta
+de escritura. Los services conservan el registro adaptado si viene incluido
+y admiten también un 204 o una confirmación explícita de éxito sin
+identificador. Los rechazos HTTP y `success: false` se siguen propagando.
+
+Playwright comprobó ambas confirmaciones simuladas en la edición de permisos:
+el formulario cerró y la tabla mostró el valor releído. Pasaron 284 pruebas,
+lint y build. El estado y cuerpo del fallo real en Laravel siguen sin
+capturarse en una sesión autenticada.
+
+## Respuestas de alta y edición de CRUD — 4 de diciembre de 2026
+
+El OpenAPI local documenta que las altas y actualizaciones de los once
+dominios editables devuelven el recurso dentro de `data`. Los services
+extraen ese recurso antes de validar su identificador y también aceptan
+respuestas planas anteriores. Se mantienen los payloads JSON/multipart,
+el método de actualización y el tratamiento de rechazos.
+
+Pasaron 283 pruebas, lint y build. Playwright verificó con HTTP simulado
+que crear y editar un permiso cierra el formulario y actualiza la tabla,
+sin excepciones de página. Pendiente comprobar las actualizaciones que el
+usuario observó como no persistidas contra Laravel autenticado.
+
+## Respuesta de detalle y edición de decomisos — 3 de diciembre de 2026
+
+El OpenAPI local documenta que el GET y el PUT del decomiso devuelven el
+registro bajo `data`. El service adapta ambos formatos, envuelto y plano,
+antes de validar el identificador. Playwright abrió `/confiscation/edit/1`
+con HTTP simulado y verificó el campo Observacion, sin excepciones de página.
+Pasaron 283 pruebas, lint y build. Pendiente el recorrido autenticado real.
+
+La repetición de la suite completa con `npm test` terminó con 283 pruebas
+aprobadas, sin fallos, cancelaciones ni omisiones, en 85,6 segundos.
+
+## Adaptación de paginación con `meta` — 3 de diciembre de 2026
+
+Los nueve listados principales y las tres sublistas aceptan el formato
+paginado con `meta` y el formato plano anterior. Los services devuelven en
+`tableOptions` los cuatro campos que consumen las tablas, los catálogos y el
+resumen de decomisos. Las sublistas conservan el total de una página vacía
+con metadatos y mantienen el caso histórico de primera página sin metadatos.
+
+El ejemplo aportado se ejecutó a través del servicio real con transporte
+simulado y devolvió 10 filas, 2.000 registros y página 1 de 200. Las pruebas
+de contrato cubren páginas con filas y sublistas vacías con `meta`.
+Verificación final: 283 pruebas aprobadas, lint sin advertencias, build y
+`git diff --check` correctos. La integración con sesión autenticada contra
+Laravel queda pendiente.
+
+El resumen del dashboard se verificó con respuestas que incluyen `meta` en
+la prueba de integración con transporte simulado. Las 8 pruebas del archivo
+aprobaron, incluida la lectura de varias páginas y el rechazo de agregados
+parciales. El resumen sigue consumiendo la paginación adaptada por el service.
+
+En desarrollo, Vite devolvía 504 al cargar la copia optimizada de
+`recharts`. Se reinició Vite mediante su vigilancia de configuración y se
+comprobó un 200 para la URL de `recharts` referenciada por `DashboardBars`.
+La verificación previa del JSON había usado la caché compartida de Vite,
+una posible causa de la invalidación. Sin cambios de código o configuración.
+
+## Contraste de paginación con OpenAPI — 2 de diciembre de 2026
+
+El OpenAPI local documenta los nueve listados principales y las tres sublistas
+con `success`, `message`, `data`, `links` y `meta`. El frontend aún lee los
+metadatos en la raíz. Con el formato documentado, los listados principales
+pierden el total, las lecturas de catálogo completo y del resumen de decomisos
+rechazan la paginación, y las sublistas rechazan las páginas con filas. En una
+primera página vacía, la compatibilidad P06 sintetiza un total cero e ignora
+`meta`, con el riesgo de ocultar el total real.
+
+Se consultó el esquema publicado por el backend. La petición de registros sin
+sesión devolvió 401, por lo que queda pendiente comprobar el JSON autenticado.
+Sin cambios de aplicación ni de plan.
+
 ## Corrección de parámetros en subdecomisos — 18 de noviembre de 2026
 
 Los listados de `drugConfiscation`, `weaponConfiscation` y
