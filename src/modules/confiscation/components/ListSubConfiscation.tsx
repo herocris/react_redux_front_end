@@ -1,6 +1,6 @@
 import { Avatar, List, ListItem, ListItemText, ListItemAvatar, Badge, Box, Button, ListItemButton, Typography, Zoom } from '@mui/material';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
-import { getMediaUrl } from '../../../helpers/getMediaUrl';
+import { subconfiscationPhotoUrl, type SubconfiscationPhotoDomain } from '../services/subconfiscationPhotoUrl';
 import BrokenImageOutlinedIcon from '@mui/icons-material/BrokenImageOutlined';
 import { memo } from 'react';
 import { AmmunitionConfiscation } from '../../ammunitionConfiscation';
@@ -9,6 +9,7 @@ import { DrugConfiscation } from '../../drugConfiscation';
 
 
 interface ListSubConfiscationProps {
+    photoDomain: SubconfiscationPhotoDomain
     onCreate?: () => void
     onEdit?: (id: number) => void
     onDelete?: (id: number) => void
@@ -16,7 +17,7 @@ interface ListSubConfiscationProps {
     disabled?: boolean
 }
 
-export const ListSubConfiscation = memo(({ onCreate, onEdit, onDelete, list, disabled }: ListSubConfiscationProps) => {
+export const ListSubConfiscation = memo(({ photoDomain, onCreate, onEdit, onDelete, list, disabled }: ListSubConfiscationProps) => {
     return (
         <Zoom in={true} style={{ transitionDelay: '50ms' }}>
             <Box sx={{ width: '100%' }}>
@@ -30,7 +31,7 @@ export const ListSubConfiscation = memo(({ onCreate, onEdit, onDelete, list, dis
                             <ListItem key={itemList.identificador ?? index} disablePadding sx={{ display: 'block' }}><ListItemButton disabled={disabled || !onEdit} onClick={() => { if (itemList.identificador !== undefined) onEdit?.(itemList.identificador); }}>
                                 <ListItemAvatar>
                                     <Badge badgeContent={itemList.cantidad} color="primary" sx={{ margin: 0 }}>
-                                        <Avatar alt="Foto del subdecomiso" src={getMediaUrl(itemList.foto)}>
+                                        <Avatar alt="Foto del subdecomiso" src={subconfiscationPhotoUrl(photoDomain, itemList.identificador, itemList.foto)}>
                                             <BrokenImageOutlinedIcon titleAccess="Imagen no disponible" />
                                         </Avatar>
                                     </Badge>

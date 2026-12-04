@@ -20,7 +20,7 @@ export const CrudDrugConfiscation = () => {
                 handleOpenDialog={view.handleOpenDialogDrugConfiscation} busy={view.loading} />
 
         </> : <>
-            <ListSubConfiscation onCreate={access.create ? () => { view.setIdDrugConfiscation(0); view.handleOpenDrugConfiscationForm(true); } : undefined}
+            <ListSubConfiscation photoDomain="drugConfiscation" onCreate={access.create ? () => { view.setIdDrugConfiscation(0); view.handleOpenDrugConfiscationForm(true); } : undefined}
                 onEdit={access.update ? id => { view.setIdDrugConfiscation(id); view.handleOpenDrugConfiscationForm(true); } : undefined}
                 onDelete={access.delete ? id => { view.setIdDrugConfiscation(id); view.handleOpenDialogDrugConfiscation(); } : undefined} list={view.drugConfiscations}
                 disabled={view.listUnavailable} />

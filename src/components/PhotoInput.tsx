@@ -11,6 +11,7 @@ interface FileUploadFieldProps<T extends FieldValues, Output extends FieldValues
     label?: string;
     accept?: string;
     multiple?: boolean;
+    storedPreviewUrl?: string;
 }
 
 export const PhotoInput = <T extends FieldValues, Output extends FieldValues = T>({
@@ -18,7 +19,8 @@ export const PhotoInput = <T extends FieldValues, Output extends FieldValues = T
     control,
     label = "Subir archivo",
     accept = "image/*",
-    multiple = false
+    multiple = false,
+    storedPreviewUrl
 }: FileUploadFieldProps<T, Output>) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const errorId = useId();
@@ -36,12 +38,12 @@ export const PhotoInput = <T extends FieldValues, Output extends FieldValues = T
                 return [url];
             }
             return typeof file === "string" && file.length > 0
-                ? [getMediaUrl(file)]
+                ? [storedPreviewUrl ?? getMediaUrl(file)]
                 : [];
         });
         setPreviews(urls);
         return () => objectUrls.forEach(url => URL.revokeObjectURL(url));
-    }, [value, multiple]);
+    }, [value, multiple, storedPreviewUrl]);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;//tomando archivos de e

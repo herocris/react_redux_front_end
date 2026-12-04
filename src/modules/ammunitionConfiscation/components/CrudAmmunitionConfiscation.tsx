@@ -20,7 +20,7 @@ export const CrudAmmunitionConfiscation = () => {
                 handleOpenDialog={view.handleOpenDialogAmmunitionConfiscation} busy={view.loading} />
 
         </> : <>
-            <ListSubConfiscation onCreate={access.create ? () => { view.setIdAmmunitionConfiscation(0); view.handleOpenAmmunitionConfiscationForm(true); } : undefined}
+            <ListSubConfiscation photoDomain="ammunitionConfiscation" onCreate={access.create ? () => { view.setIdAmmunitionConfiscation(0); view.handleOpenAmmunitionConfiscationForm(true); } : undefined}
                 onEdit={access.update ? id => { view.setIdAmmunitionConfiscation(id); view.handleOpenAmmunitionConfiscationForm(true); } : undefined}
                 onDelete={access.delete ? id => { view.setIdAmmunitionConfiscation(id); view.handleOpenDialogAmmunitionConfiscation(); } : undefined} list={view.ammunitionConfiscations}
                 disabled={view.listUnavailable} />

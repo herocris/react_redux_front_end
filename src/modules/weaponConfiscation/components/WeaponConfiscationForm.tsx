@@ -1,3 +1,4 @@
+import { subconfiscationPhotoUrl } from '../../confiscation/services/subconfiscationPhotoUrl';
 import { useAccess } from '../../auth/hooks/useAccess';
 import { CatalogOptionsStatus } from '../../resouce/components/CatalogOptionsStatus';
 import { useRef } from 'react';
@@ -90,6 +91,7 @@ export const WeaponConfiscationForm = ({ busy = false, optionsStatus, activeWeap
                         <Grid size={{ xs: 12 }} sx={{ mt: 2 }}>
                             <PhotoInput
                                 name="foto"
+                                storedPreviewUrl={subconfiscationPhotoUrl('weaponConfiscation', activeWeaponConfiscation.identificador, activeWeaponConfiscation.foto)}
                                 control={control}
                                 label="Subir imagen de perfil"
                             />

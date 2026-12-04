@@ -1,3 +1,4 @@
+import { subconfiscationPhotoUrl } from '../../confiscation/services/subconfiscationPhotoUrl';
 import { useAccess } from '../../auth/hooks/useAccess';
 import { CatalogOptionsStatus } from '../../resouce/components/CatalogOptionsStatus';
 import { useRef } from 'react';
@@ -121,6 +122,7 @@ export const DrugConfiscationForm = memo(({ busy = false, optionsStatus, activeD
                         <Grid size={{ xs: 12 }} sx={{ mt: 2 }}>
                             <PhotoInput
                                 name="foto"
+                                storedPreviewUrl={subconfiscationPhotoUrl('drugConfiscation', activeDrugConfiscation.identificador, activeDrugConfiscation.foto)}
                                 control={control}
                                 label="Subir imagen de perfil"
                             />
